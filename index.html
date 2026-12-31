@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#3b2d5c">
+  <title>AIキャラチャット</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1 id="title"></h1>
+      <button type="button" id="openSettings" class="header__btn">設定</button>
+    </header>
+
+    <main id="list" class="list" aria-live="polite"></main>
+
+    <form id="composer" class="composer">
+      <textarea id="input" rows="1" placeholder="メッセージを入力" aria-label="メッセージ"></textarea>
+      <button id="send" class="composer__send">送信</button>
+    </form>
+  </div>
+
+  <dialog id="settings" class="settings">
+    <form id="settingsForm">
+      <h2>設定</h2>
+      <label>Gemini APIキー
+        <input name="apiKey" type="password" autocomplete="off" spellcheck="false">
+        <small>この端末の中だけに保存します。</small>
+      </label>
+      <label>キャラの名前
+        <input name="charName">
+      </label>
+      <label>あなたの呼ばれ方
+        <input name="userName">
+      </label>
+      <label>モデル名
+        <input name="model" autocomplete="off" spellcheck="false">
+        <small>提供が終わったときだけ変更します。</small>
+      </label>
+      <label>キャラ設定
+        <textarea name="persona" rows="9"></textarea>
+        <small>{char} はキャラの名前、{user} はあなたの呼ばれ方に置き換わります。</small>
+      </label>
+      <button type="button" id="resetPersona" class="pill">キャラ設定を最初の状態に戻す</button>
+      <div class="settings__actions">
+        <button type="button" id="cancel" class="btn">閉じる</button>
+        <button class="btn btn--primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="logic.js"></script>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
