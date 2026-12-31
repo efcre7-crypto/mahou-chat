@@ -6,6 +6,8 @@
   const $ = (id) => document.getElementById(id);
   const list = $('list');
   const input = $('input');
+  const narration = $('narration');
+  const toggle = $('toggleNarration');
   const sendBtn = $('send');
   const dialog = $('settings');
   const form = $('settingsForm');
@@ -67,7 +69,12 @@
     for (const m of messages.slice(-shown)) {
       const d = dateText(m.at);
       if (d !== day) list.append(el('div', 'date', (day = d)));
-      list.append(row(m.role, el('div', 'bubble', m.text), timeText(m.at)));
+      const parts = Logic.splitNarration(m.text);
+      const lastSpeech = parts.map((p) => p.type).lastIndexOf('speech');
+      parts.forEach((p, i) => {
+        if (p.type === 'narration') list.append(el('div', 'narration', p.text));
+        else list.append(row(m.role, el('div', 'bubble', p.text), i === lastSpeech ? timeText(m.at) : ''));
+      });
     }
 
     if (busy) list.append(row('model', el('div', 'bubble bubble--typing', '入力中…')));
@@ -126,13 +133,25 @@
   }
 
   function resizeInput() {
-    input.style.height = 'auto';
-    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+    for (const box of [input, narration]) {
+      if (box.hidden) continue;
+      box.style.height = 'auto';
+      box.style.height = Math.min(box.scrollHeight + 2, 120) + 'px';
+    }
   }
+
+  // ナレーション欄の開閉（閉じているときは送らない）
+  toggle.addEventListener('click', () => {
+    narration.hidden = !narration.hidden;
+    toggle.setAttribute('aria-pressed', String(!narration.hidden));
+    resizeInput();
+    (narration.hidden ? input : narration).focus();
+  });
+  narration.addEventListener('input', resizeInput);
 
   $('composer').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const text = input.value.trim();
+    const text = Logic.composeText(narration.hidden ? '' : narration.value, input.value);
     if (!text || busy) return;
     if (!settings.apiKey) return openSettings();
     try {
@@ -142,6 +161,7 @@
       return render();
     }
     input.value = '';
+    if (!narration.hidden) narration.value = '';
     resizeInput();
     await reply();
   });

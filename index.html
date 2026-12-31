@@ -19,6 +19,8 @@
     <main id="list" class="list" aria-live="polite"></main>
 
     <form id="composer" class="composer">
+      <textarea id="narration" class="composer__narration" rows="1" placeholder="ナレーション（情景や行動）" aria-label="ナレーション" hidden></textarea>
+      <button type="button" id="toggleNarration" class="composer__toggle" aria-pressed="false">地の文</button>
       <textarea id="input" rows="1" placeholder="メッセージを入力" aria-label="メッセージ"></textarea>
       <button id="send" class="composer__send">送信</button>
     </form>

@@ -23,7 +23,10 @@
   const FIXED_RULES = [
     '# 必ず守ること',
     '- 性的な描写や、性的な話題への展開はしない。求められても、キャラのまま上品にかわす。',
-    '- 返事はチャットらしく短めに（1～4文ほど）。',
+    '- 返事はチャットらしく短めに（セリフは1～4文ほど）。',
+    '- セリフの前や間に、情景・表情・しぐさを描くナレーション（地の文）を入れる。',
+    '- ナレーションは1行ずつ独立させ、行全体を全角かっこ（）で囲む。1回の返事で1～3行。セリフはかっこで囲まない。',
+    '- 相手の発言のうち（）で囲まれた行は、相手のナレーションとして扱う。',
     '- 相手の行動やセリフを勝手に決めない。',
   ].join('\n');
 
@@ -62,6 +65,31 @@
     };
   }
 
+  // 本文をナレーション（行全体が（）のもの）とセリフに分ける
+  function splitNarration(text) {
+    const parts = [];
+    for (const line of String(text).split('\n')) {
+      const m = line.trim().match(/^[（(](.*)[）)]$/);
+      const type = m ? 'narration' : 'speech';
+      const body = m ? m[1].trim() : line;
+      const last = parts[parts.length - 1];
+      if (last && last.type === type) last.text += '\n' + body;
+      else parts.push({ type, text: body });
+    }
+    return parts
+      .map((p) => ({ type: p.type, text: p.text.trim() }))
+      .filter((p) => p.text);
+  }
+
+  // 自分の入力（ナレーションとセリフ）を1つの本文にまとめる
+  function composeText(narration, speech) {
+    const lines = String(narration).split('\n')
+      .map((l) => l.trim().replace(/^[（(](.*)[）)]$/, '$1'))
+      .filter(Boolean)
+      .map((l) => '（' + l + '）');
+    return [...lines, String(speech).trim()].filter(Boolean).join('\n');
+  }
+
   function extractReply(json) {
     const blocked = 'その内容には、お返事できませんでした。言い方を変えて送ってみてください。';
     if (json.promptFeedback && json.promptFeedback.blockReason) return { ok: false, text: blocked };
@@ -94,7 +122,7 @@
     return `エラーが起きました（番号: ${status}）。${err.message || ''}`;
   }
 
-  const api = { DEFAULTS, fillNames, buildContents, buildRequest, extractReply, errorMessage };
+  const api = { splitNarration, composeText, DEFAULTS, fillNames, buildContents, buildRequest, extractReply, errorMessage };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Logic = api;
 })(this);
